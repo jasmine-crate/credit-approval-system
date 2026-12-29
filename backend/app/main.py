@@ -24,9 +24,18 @@ app = FastAPI(
     generate_unique_id_function=custom_generate_unique_id,
 )
 
+def _cors_origins() -> list[str]:
+    origins = {settings.FRONTEND_HOST}
+    if "localhost" in settings.FRONTEND_HOST:
+        origins.add(settings.FRONTEND_HOST.replace("localhost", "127.0.0.1"))
+    if "127.0.0.1" in settings.FRONTEND_HOST:
+        origins.add(settings.FRONTEND_HOST.replace("127.0.0.1", "localhost"))
+    return sorted(origins)
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_HOST],
+    allow_origins=_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

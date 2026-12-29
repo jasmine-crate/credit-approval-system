@@ -1,4 +1,9 @@
-import { Briefcase, Home, Users } from "lucide-react"
+import {
+  ClipboardList,
+  Home,
+  Users,
+  UserRoundSearch,
+} from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -9,20 +14,29 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import useAuth from "@/hooks/useAuth"
+import { canManageCustomers, canReview } from "@/lib/labels"
 import { type Item, Main } from "./Main"
 import { User } from "./User"
 
-const baseItems: Item[] = [
-  { icon: Home, title: "Dashboard", path: "/" },
-  { icon: Briefcase, title: "Items", path: "/items" },
-]
-
 export function AppSidebar() {
   const { user: currentUser } = useAuth()
+  const role = (currentUser as { role?: string } | null | undefined)?.role
 
-  const items = currentUser?.is_superuser
-    ? [...baseItems, { icon: Users, title: "Admin", path: "/admin" }]
-    : baseItems
+  const items: Item[] = [{ icon: Home, title: "工作台", path: "/" }]
+
+  items.push({ icon: ClipboardList, title: "贷款申请", path: "/applications" })
+
+  if (canManageCustomers(role, currentUser?.is_superuser)) {
+    items.push({ icon: UserRoundSearch, title: "客户档案", path: "/customers" })
+  }
+
+  if (currentUser?.is_superuser || role === "admin") {
+    items.push({ icon: Users, title: "用户管理", path: "/admin" })
+  }
+
+  if (canReview(role, currentUser?.is_superuser) && !items.some((i) => i.path === "/applications")) {
+    items.push({ icon: ClipboardList, title: "贷款申请", path: "/applications" })
+  }
 
   return (
     <Sidebar collapsible="icon">

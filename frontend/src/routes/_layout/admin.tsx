@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_layout/admin")({
   head: () => ({
     meta: [
       {
-        title: "Admin - FastAPI Template",
+        title: "用户管理 - 智能审批",
       },
     ],
   }),
@@ -61,9 +61,9 @@ function Admin() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Users</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">用户管理</h1>
           <p className="text-muted-foreground">
-            Manage user accounts and permissions
+            管理账号、角色和启用状态
           </p>
         </div>
         <AddUser />

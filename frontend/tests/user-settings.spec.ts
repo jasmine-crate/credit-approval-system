@@ -4,11 +4,11 @@ import { createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, logOutUser } from "./utils/user"
 
-const tabs = ["My profile", "Password", "Danger zone"]
+const tabs = ["我的资料", "密码", "危险操作"]
 
-test("My profile tab is active by default", async ({ page }) => {
+test("我的资料 tab is active by default", async ({ page }) => {
   await page.goto("/settings")
-  await expect(page.getByRole("tab", { name: "My profile" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "我的资料" })).toHaveAttribute(
     "aria-selected",
     "true",
   )
@@ -35,15 +35,15 @@ test.describe("Edit user profile", () => {
   test.beforeEach(async ({ page }) => {
     await logInUser(page, email, password)
     await page.goto("/settings")
-    await page.getByRole("tab", { name: "My profile" }).click()
+    await page.getByRole("tab", { name: "我的资料" }).click()
   })
 
   test("Edit user name with a valid name", async ({ page }) => {
     const updatedName = "Test User 2"
 
-    await page.getByRole("button", { name: "Edit" }).click()
+    await page.getByRole("button", { name: "编辑" }).click()
     await page.getByLabel("Full name").fill(updatedName)
-    await page.getByRole("button", { name: "Save" }).click()
+    await page.getByRole("button", { name: "保存" }).click()
 
     await expect(page.getByText("User updated successfully")).toBeVisible()
     await expect(
@@ -54,7 +54,7 @@ test.describe("Edit user profile", () => {
   test("Edit user email with an invalid email shows error", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: "Edit" }).click()
+    await page.getByRole("button", { name: "编辑" }).click()
     await page.getByLabel("Email").fill("")
     await page.locator("body").click()
 
@@ -73,11 +73,11 @@ test.describe("Edit user email", () => {
     await createUser({ email, password })
     await logInUser(page, email, password)
     await page.goto("/settings")
-    await page.getByRole("tab", { name: "My profile" }).click()
+    await page.getByRole("tab", { name: "我的资料" }).click()
 
-    await page.getByRole("button", { name: "Edit" }).click()
+    await page.getByRole("button", { name: "编辑" }).click()
     await page.getByLabel("Email").fill(updatedEmail)
-    await page.getByRole("button", { name: "Save" }).click()
+    await page.getByRole("button", { name: "保存" }).click()
 
     await expect(page.getByText("User updated successfully")).toBeVisible()
     await expect(
@@ -86,37 +86,37 @@ test.describe("Edit user email", () => {
   })
 })
 
-test.describe("Cancel edit actions", () => {
+test.describe("取消 edit actions", () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test("Cancel edit action restores original name", async ({ page }) => {
+  test("取消 edit action restores original name", async ({ page }) => {
     const email = randomEmail()
     const password = randomPassword()
     const user = await createUser({ email, password })
 
     await logInUser(page, email, password)
     await page.goto("/settings")
-    await page.getByRole("tab", { name: "My profile" }).click()
-    await page.getByRole("button", { name: "Edit" }).click()
+    await page.getByRole("tab", { name: "我的资料" }).click()
+    await page.getByRole("button", { name: "编辑" }).click()
     await page.getByLabel("Full name").fill("Test User")
-    await page.getByRole("button", { name: "Cancel" }).first().click()
+    await page.getByRole("button", { name: "取消" }).first().click()
 
     await expect(
       page.locator("form").getByText(user.full_name as string, { exact: true }),
     ).toBeVisible()
   })
 
-  test("Cancel edit action restores original email", async ({ page }) => {
+  test("取消 edit action restores original email", async ({ page }) => {
     const email = randomEmail()
     const password = randomPassword()
     await createUser({ email, password })
 
     await logInUser(page, email, password)
     await page.goto("/settings")
-    await page.getByRole("tab", { name: "My profile" }).click()
-    await page.getByRole("button", { name: "Edit" }).click()
+    await page.getByRole("tab", { name: "我的资料" }).click()
+    await page.getByRole("button", { name: "编辑" }).click()
     await page.getByLabel("Email").fill(randomEmail())
-    await page.getByRole("button", { name: "Cancel" }).first().click()
+    await page.getByRole("button", { name: "取消" }).first().click()
 
     await expect(
       page.locator("form").getByText(email, { exact: true }),

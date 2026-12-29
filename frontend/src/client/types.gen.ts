@@ -233,6 +233,10 @@ export type UserPublic = {
      */
     full_name?: string | null;
     /**
+     * Role
+     */
+    role?: string;
+    /**
      * Id
      */
     id: string;

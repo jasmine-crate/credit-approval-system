@@ -338,6 +338,26 @@ def read_application_records(
     )
 
 
+@router.get("/{id}/schedule", response_model=RepaymentPlansPublic)
+def read_repayment_schedule(
+    session: SessionDep, current_user: CurrentUser, id: uuid.UUID
+) -> Any:
+    """
+    读取已生成的还款计划。尚未放款时返回空列表。
+    """
+    application = _get_application_or_404(session, id)
+    _check_view_permission(current_user, application)
+    plans = session.exec(
+        select(RepaymentPlan)
+        .where(RepaymentPlan.application_id == id)
+        .order_by(col(RepaymentPlan.period_no).asc())
+    ).all()
+    return RepaymentPlansPublic(
+        data=[RepaymentPlanPublic.model_validate(p) for p in plans],
+        count=len(plans),
+    )
+
+
 @router.post("/{id}/schedule", response_model=RepaymentPlansPublic)
 def create_repayment_schedule(
     session: SessionDep, current_user: ApproverOrAdmin, id: uuid.UUID
